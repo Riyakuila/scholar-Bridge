@@ -17,6 +17,7 @@ import http from "http";
 import { Server } from "socket.io";
 import Message from "./models/Message.js";
 import Notification from "./models/Notification.js";
+import Request from "./models/Request.js";
 import fs from "fs";
 
 dotenv.config();
@@ -31,12 +32,10 @@ if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir);
 
 connectDB();
 
-// Middleware
 app.use(cors({ origin: "*" }));
 app.use(express.json({ limit: "10mb" }));
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-// Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/books", bookRoutes);
 app.use("/api/requests", requestRoutes);
@@ -51,7 +50,6 @@ app.get("/", (req, res) => {
   res.send("ScholarBridge API is running...");
 });
 
-// HTTP + Socket.io server
 const server = http.createServer(app);
 
 const io = new Server(server, {
@@ -77,33 +75,27 @@ io.on("connection", (socket) => {
   });
 
   socket.on("send_message", async (data) => {
+    io.to(data.room).emit("receive_message", data);
     try {
-      await Message.create({
-        roomId: data.room,
-        sender: data.senderId,
-        text: data.message,
+      const request = await Request.findOne({ roomId: data.room }).populate("book");
+      if (!request || !request.book) return;
+
+      const isSenderRequester = request.requester.toString() === data.senderId.toString();
+      const receiverId = isSenderRequester ? request.book.owner : request.requester;
+
+      await Notification.create({
+        user: receiverId,
+        type: "message",
+        book: request.book._id,
+        title: `New message from ${data.senderName || "User"}`,
+        message: data.message,
+        link: `/chat/${data.room}`,
       });
-
-      io.in(data.room).emit("receive_message", data);
-
-      if (data.receiverId) {
-        const notification = await Notification.create({
-          user: data.receiverId,
-          type: "message",
-          title: "New Message",
-          message: `${data.senderName || "Someone"}: ${data.message.substring(0, 60)}`,
-          link: `/chat/${data.room}`,
-        });
-
-        const receiverSocketId = onlineUsers.get(data.receiverId);
-        if (receiverSocketId) {
-          io.to(receiverSocketId).emit("notification", notification);
-        }
-      }
     } catch (err) {
-      console.error("Message error:", err);
+      console.error("Message notification error:", err.message);
     }
   });
+
 
   socket.on("typing", (data) => {
     socket.to(data.room).emit("typing", { userId: data.userId, name: data.name });

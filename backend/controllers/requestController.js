@@ -1,8 +1,8 @@
 import Request from "../models/Request.js";
 import Book from "../models/Book.js";
+import Notification from "../models/Notification.js";
 
 
-// CREATE REQUEST
 export const createRequest = async (req, res) => {
   try {
     const { bookId } = req.body;
@@ -35,6 +35,15 @@ export const createRequest = async (req, res) => {
     book.status = "requested";
     await book.save();
 
+    await Notification.create({
+      user: book.owner,
+      type: "request",
+      book: book._id,
+      title: "New Book Request",
+      message: `${req.user.name || "Someone"} requested your book "${book.title}".`,
+      link: "/dashboard?tab=requests",
+    });
+
     res.status(201).json(request);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -42,7 +51,6 @@ export const createRequest = async (req, res) => {
 };
 
 
-// ACCEPT / REJECT REQUEST
 export const updateRequest = async (req, res) => {
   try {
     const { status } = req.body; 
@@ -62,7 +70,26 @@ export const updateRequest = async (req, res) => {
       const book = await Book.findById(request.book._id);
       book.status = "claimed";
       await book.save();
+
+      await Notification.create({
+        user: request.requester,
+        type: "request",
+        book: request.book._id,
+        title: "Request Accepted!",
+        message: `Your request for "${request.book.title}" was accepted. You can now chat!`,
+        link: `/chat/${request.roomId}`,
+      });
+    } else if (status === "rejected") {
+      await Notification.create({
+        user: request.requester,
+        type: "request",
+        book: request.book._id,
+        title: "Request Declined",
+        message: `Your request for "${request.book.title}" was declined.`,
+        link: "/dashboard?tab=requests",
+      });
     }
+    
 
     res.json(request);
   } catch (error) {
@@ -73,7 +100,6 @@ export const updateRequest = async (req, res) => {
 };
 
 
-// GET MY REQUESTS
 export const getMyRequests = async (req, res) => {
   try {
     const requests = await Request.find({ requester: req.user._id })
@@ -86,7 +112,6 @@ export const getMyRequests = async (req, res) => {
   }
 };
 
-// GET REQUESTS FOR MY BOOKS
 export const getRequestsForMyBooks = async (req, res) => {
   try {
     const requests = await Request.find()

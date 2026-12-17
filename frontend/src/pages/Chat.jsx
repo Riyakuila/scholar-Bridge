@@ -85,14 +85,6 @@ const Chat = () => {
       message: input.trim(),
     });
 
-    // Optimistic update
-    setMessages((prev) => [...prev, {
-      sender: user._id,
-      text: input.trim(),
-      createdAt: new Date(),
-      _id: "opt_" + Date.now(),
-    }]);
-
     setInput("");
     socket.emit("stop_typing", { room: roomId, userId: user._id });
   };
