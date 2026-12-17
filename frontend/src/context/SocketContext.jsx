@@ -13,7 +13,7 @@ export const SocketProvider = ({ children }) => {
   useEffect(() => {
     if (!user) return;
 
-    const socket = io("http://localhost:5001", { transports: ["websocket"] });
+    const socket = io(window.location.origin, { transports: ["websocket"] });
     socketRef.current = socket;
 
     socket.on("connect", () => {

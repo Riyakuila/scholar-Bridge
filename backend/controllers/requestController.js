@@ -106,7 +106,11 @@ export const getMyRequests = async (req, res) => {
       .populate("book")
       .populate("requester", "name email");
 
-    res.json(requests);
+    const filtered = requests.filter(
+      (r) => r.book && !r.book.isSold && r.book.status !== "sold"
+    );
+
+    res.json(filtered);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -117,7 +121,11 @@ export const getRequestsForMyBooks = async (req, res) => {
     const requests = await Request.find()
       .populate({
         path: "book",
-        match: { owner: req.user._id },
+        match: {
+          owner: req.user._id,
+          isSold: { $ne: true },
+          status: { $ne: "sold" },
+        },
       })
       .populate("requester", "name email");
 
@@ -131,16 +139,23 @@ export const getRequestsForMyBooks = async (req, res) => {
 
 export const getChatRoom = async (req, res) => {
   try {
-    const request = await Request.findById(req.params.id);
+    const request = await Request.findById(req.params.id).populate(
+      "book",
+      "isSold status"
+    );
 
     if (!request) {
       return res.status(404).json({ message: "Request not found" });
     }
 
-    if (
-      request.requester.toString() !== req.user._id.toString()
-    ) {
+    if (request.requester.toString() !== req.user._id.toString()) {
       return res.status(401).json({ message: "Not authorized" });
+    }
+
+    if (!request.book || request.book.isSold || request.book.status === "sold") {
+      return res
+        .status(404)
+        .json({ message: "This book has been sold or removed" });
     }
 
     if (request.status !== "accepted") {
@@ -148,7 +163,6 @@ export const getChatRoom = async (req, res) => {
     }
 
     res.json({ roomId: request.roomId });
-
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

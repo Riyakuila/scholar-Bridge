@@ -39,7 +39,7 @@ const AddBookModal = ({ onClose, onSuccess }) => {
       const { data } = await API.post("/upload", fd, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      setFormData((prev) => ({ ...prev, image: `http://localhost:5001${data.url}` }));
+      setFormData((prev) => ({ ...prev, image: `${window.location.origin}${data.url}` }));
       toast.success("Image uploaded!");
     } catch {
       toast.error("Upload failed. Paste a URL instead.");

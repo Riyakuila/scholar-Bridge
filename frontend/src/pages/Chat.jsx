@@ -27,10 +27,21 @@ const Chat = () => {
 
     API.get(`/chat/${roomId}`)
       .then(({ data }) => setMessages(data))
-      .catch(() => {})
+      .catch((err) => {
+        if (err.response?.status === 404) {
+          toast.error("This book has been sold or removed. Chat closed.");
+          navigate(-1);
+        }
+      })
       .finally(() => setLoading(false));
 
     if (socket) {
+      socket.on("chat_closed", (data) => {
+        if (data.room === roomId) {
+          toast.error(data.message || "This chat has been closed.");
+          navigate(-1);
+        }
+      });
       socket.emit("join_room", roomId);
 
       socket.on("receive_message", (data) => {
@@ -64,6 +75,7 @@ const Chat = () => {
         socket.off("receive_message");
         socket.off("typing");
         socket.off("stop_typing");
+        socket.off("chat_closed");
       }
     };
   }, [roomId, user]);

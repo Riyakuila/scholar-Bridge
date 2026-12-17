@@ -1,6 +1,8 @@
 import Book from "../models/Book.js";
 import Notification from "../models/Notification.js";
 import User from "../models/User.js";
+import Request from "../models/Request.js";
+import Message from "../models/Message.js";
 
 export const addBook = async (req, res) => {
   try {
@@ -181,6 +183,17 @@ async function notifyPriceDrop(book) {
   }
 }
 
+async function cleanupBookChats(bookId) {
+  const requests = await Request.find({ book: bookId }).select("roomId");
+  const roomIds = requests.map((r) => r.roomId).filter(Boolean);
+
+  if (roomIds.length > 0) {
+    await Message.deleteMany({ roomId: { $in: roomIds } });
+  }
+  await Request.deleteMany({ book: bookId });
+  await Notification.deleteMany({ book: bookId });
+}
+
 export const deleteBook = async (req, res) => {
   try {
     const book = await Book.findById(req.params.id);
@@ -189,6 +202,7 @@ export const deleteBook = async (req, res) => {
       return res.status(403).json({ message: "Not authorized" });
 
     await User.updateMany({ wishlist: book._id }, { $pull: { wishlist: book._id } });
+    await cleanupBookChats(book._id);
 
     await book.deleteOne();
     res.json({ message: "Book deleted successfully" });
@@ -214,6 +228,7 @@ export const markAsSold = async (req, res) => {
     });
 
     await User.updateMany({ wishlist: book._id }, { $pull: { wishlist: book._id } });
+    await cleanupBookChats(book._id);
 
     res.json(book);
   } catch (error) {

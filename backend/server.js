@@ -17,6 +17,7 @@ import http from "http";
 import { Server } from "socket.io";
 import Notification from "./models/Notification.js";
 import Request from "./models/Request.js";
+import Message from "./models/Message.js";
 import fs from "fs";
 
 dotenv.config();
@@ -74,10 +75,23 @@ io.on("connection", (socket) => {
   });
 
   socket.on("send_message", async (data) => {
-    io.to(data.room).emit("receive_message", data);
     try {
       const request = await Request.findOne({ roomId: data.room }).populate("book");
-      if (!request || !request.book) return;
+      if (!request || !request.book || request.book.isSold) {
+        socket.emit("chat_closed", {
+          room: data.room,
+          message: "This book has been sold or removed.",
+        });
+        return;
+      }
+
+      await Message.create({
+        roomId: data.room,
+        sender: data.senderId,
+        text: data.message,
+      });
+
+      io.to(data.room).emit("receive_message", data);
 
       const isSenderRequester = request.requester.toString() === data.senderId.toString();
       const receiverId = isSenderRequester ? request.book.owner : request.requester;
@@ -91,7 +105,7 @@ io.on("connection", (socket) => {
         link: `/chat/${data.room}`,
       });
     } catch (err) {
-      console.error("Message notification error:", err.message);
+      console.error("Message error:", err.message);
     }
   });
 
