@@ -1,14 +1,13 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   LayoutDashboard, BookOpen, ShoppingBag, MessageSquare,
-  Edit3, Trash2, CheckCircle, Eye, TrendingUp,
-  AlertCircle, IndianRupee, Clock, ChevronDown,
+  Edit3, Trash2, CheckCircle, Eye, TrendingUp, IndianRupee, Clock,
 } from "lucide-react";
 import Navbar from "../components/Navbar";
-import { AuthContext } from "../context/AuthContext";
 import API from "../services/api";
 import toast from "react-hot-toast";
+import ConfirmModal from "../components/ConfirmModal";
 
 const TABS = [
   { id: "listings", label: "My Listings", icon: BookOpen, desc: "Books you're selling" },
@@ -18,7 +17,6 @@ const TABS = [
 ];
 
 const Dashboard = () => {
-  const { user } = useContext(AuthContext);
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState(searchParams.get("tab") || "listings");
   const [myBooks, setMyBooks] = useState([]);
@@ -28,6 +26,7 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [editingBook, setEditingBook] = useState(null);
   const [editPrice, setEditPrice] = useState("");
+  const [confirmAction, setConfirmAction] = useState(null);
 
   const fetchAll = async () => {
     setLoading(true);
@@ -42,7 +41,7 @@ const Dashboard = () => {
       setSoldBooks(soldRes.data);
       setIncomingRequests(inReqRes.data);
       setMyRequests(myReqRes.data);
-    } catch (err) {
+    } catch {
       toast.error("Failed to load dashboard data");
     } finally {
       setLoading(false);
@@ -52,7 +51,6 @@ const Dashboard = () => {
   useEffect(() => { fetchAll(); }, []);
 
   const handleMarkSold = async (bookId) => {
-    if (!confirm("Mark this book as sold?")) return;
     try {
       await API.put(`/books/${bookId}/sold`);
       toast.success("Book marked as sold!");
@@ -63,13 +61,24 @@ const Dashboard = () => {
   };
 
   const handleDelete = async (bookId) => {
-    if (!confirm("Delete this listing permanently?")) return;
     try {
       await API.delete(`/books/${bookId}`);
       toast.success("Listing deleted");
       fetchAll();
     } catch {
       toast.error("Failed to delete");
+    }
+  };
+
+  const handleConfirm = async () => {
+    if (!confirmAction) return;
+    const { type, bookId } = confirmAction;
+    setConfirmAction(null);
+
+    if (type === "sold") {
+      await handleMarkSold(bookId);
+    } else if (type === "delete") {
+      await handleDelete(bookId);
     }
   };
 
@@ -103,7 +112,6 @@ const Dashboard = () => {
       <Navbar />
 
       <div className="max-w-5xl mx-auto px-4 py-8">
-        {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-black text-gray-900 flex items-center gap-3">
             <LayoutDashboard className="text-brand-600" size={28} />
@@ -112,7 +120,6 @@ const Dashboard = () => {
           <p className="text-gray-400 mt-1">Manage your listings, requests, and history</p>
         </div>
 
-        {/* Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
           {[
             { label: "Active Listings", value: myBooks.filter(b => !b.isSold).length, icon: BookOpen, color: "text-brand-600 bg-brand-50" },
@@ -130,7 +137,6 @@ const Dashboard = () => {
           ))}
         </div>
 
-        {/* Tabs */}
         <div className="flex gap-2 overflow-x-auto pb-2 mb-6">
           {TABS.map((tab) => (
             <button
@@ -153,7 +159,6 @@ const Dashboard = () => {
           ))}
         </div>
 
-        {/* Content */}
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[1, 2, 3, 4].map((i) => (
@@ -171,7 +176,6 @@ const Dashboard = () => {
           </div>
         ) : (
           <>
-            {/* MY LISTINGS */}
             {activeTab === "listings" && (
               <div className="space-y-4">
                 {myBooks.filter(b => !b.isSold).length === 0 ? (
@@ -245,13 +249,31 @@ const Dashboard = () => {
                               <Edit3 size={12} /> Edit Price
                             </button>
                             <button
-                              onClick={() => handleMarkSold(book._id)}
+                              onClick={() =>
+                                setConfirmAction({
+                                  type: "sold",
+                                  bookId: book._id,
+                                  title: "Mark as Sold?",
+                                  message: `Mark "${book.title}" as sold? It will move to your Sales History.`,
+                                  confirmText: "Mark Sold",
+                                  variant: "success",
+                                })
+                              }
                               className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition"
                             >
                               <CheckCircle size={12} /> Mark Sold
                             </button>
                             <button
-                              onClick={() => handleDelete(book._id)}
+                              onClick={() =>
+                                setConfirmAction({
+                                  type: "delete",
+                                  bookId: book._id,
+                                  title: "Delete Listing?",
+                                  message: `Are you sure you want to permanently delete "${book.title}"?`,
+                                  confirmText: "Delete",
+                                  variant: "danger",
+                                })
+                              }
                               className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100 transition"
                             >
                               <Trash2 size={12} /> Delete
@@ -265,7 +287,6 @@ const Dashboard = () => {
               </div>
             )}
 
-            {/* BUYER REQUESTS */}
             {activeTab === "requests" && (
               <div className="space-y-4">
                 {incomingRequests.length === 0 ? (
@@ -339,7 +360,6 @@ const Dashboard = () => {
               </div>
             )}
 
-            {/* SALES HISTORY */}
             {activeTab === "history" && (
               <div className="space-y-4">
                 {soldBooks.length === 0 ? (
@@ -381,7 +401,6 @@ const Dashboard = () => {
               </div>
             )}
 
-            {/* MY REQUESTS (books I want to buy) */}
             {activeTab === "purchased" && (
               <div className="space-y-4">
                 {myRequests.length === 0 ? (
@@ -433,6 +452,15 @@ const Dashboard = () => {
           </>
         )}
       </div>
+      <ConfirmModal
+        isOpen={!!confirmAction}
+        title={confirmAction?.title}
+        message={confirmAction?.message}
+        confirmText={confirmAction?.confirmText}
+        variant={confirmAction?.variant}
+        onConfirm={handleConfirm}
+        onCancel={() => setConfirmAction(null)}
+      />
     </div>
   );
 };
