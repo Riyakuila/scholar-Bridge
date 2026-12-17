@@ -55,7 +55,6 @@ const Home = () => {
     fetchBooks();
   }, [fetchBooks]);
 
-  // User stats
   useEffect(() => {
     if (!user) return;
     API.get("/books/my")
@@ -73,7 +72,6 @@ const Home = () => {
 
       <main className="max-w-screen-2xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-        {/* LEFT SIDEBAR */}
         <aside className="lg:col-span-3 space-y-5 hidden lg:block">
           {user ? (
             <div className="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-100 flex flex-col items-center text-center">
@@ -118,7 +116,6 @@ const Home = () => {
             </div>
           )}
 
-          {/* Discovery Scope */}
           <div className="bg-white p-5 rounded-3xl shadow-sm border border-gray-100 sticky top-20">
             <h4 className="text-xs font-black uppercase tracking-widest text-gray-400 mb-4">Discovery Scope</h4>
             <div className="space-y-2">
@@ -147,7 +144,6 @@ const Home = () => {
             </div>
           </div>
 
-          {/* Quick Stats */}
           <div className="bg-white p-5 rounded-3xl shadow-sm border border-gray-100">
             <h4 className="text-xs font-black uppercase tracking-widest text-gray-400 mb-3">Live Feed</h4>
             <div className="space-y-3">
@@ -175,9 +171,8 @@ const Home = () => {
           </div>
         </aside>
 
-        {/* CENTER FEED */}
         <section className="lg:col-span-9 space-y-5">
-          {/* Branch + Filter bar */}
+         
           <div className="flex items-center gap-2">
             <div className="flex gap-2 overflow-x-auto pb-1 flex-1 min-w-0 scrollbar-hide">
               {BRANCHES.map((branch) => (
@@ -203,7 +198,6 @@ const Home = () => {
             </div>
           </div>
 
-          {/* Results summary */}
           {!loading && (
             <div className="flex items-center justify-between">
               <p className="text-sm text-gray-500">
@@ -214,7 +208,6 @@ const Home = () => {
             </div>
           )}
 
-          {/* Books Grid */}
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
               {[...Array(8)].map((_, i) => <SkeletonCard key={i} />)}

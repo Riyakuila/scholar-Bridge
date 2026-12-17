@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import {
   Heart, Share2, MapPin, User, Star, Eye, ArrowLeft,
   MessageSquare, Flag, CheckCircle, Package, BookOpen,
-  Zap, Tag, AlertTriangle,
+  Zap, Tag, 
 } from "lucide-react";
 import Navbar from "../components/Navbar";
 import ReportModal from "../components/ReportModal";
@@ -40,7 +40,6 @@ const BookDetail = () => {
       try {
         const { data } = await API.get(`/books/${id}`);
         setBook(data);
-        // Fetch reviews for seller
         if (data.owner?._id) {
           const { data: revData } = await API.get(`/reviews/seller/${data.owner._id}`);
           setReviews(revData);
@@ -124,7 +123,7 @@ const BookDetail = () => {
       <Navbar />
 
       <div className="max-w-5xl mx-auto px-4 py-8">
-        {/* Back */}
+        
         <button
           onClick={() => navigate(-1)}
           className="flex items-center gap-2 text-gray-500 hover:text-brand-600 transition mb-6 font-bold text-sm"
@@ -133,7 +132,7 @@ const BookDetail = () => {
         </button>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-          {/* LEFT: Images */}
+          
           <div className="space-y-3">
             <div className="aspect-square rounded-3xl overflow-hidden bg-white border border-gray-100 shadow-sm">
               <img
@@ -161,9 +160,9 @@ const BookDetail = () => {
             )}
           </div>
 
-          {/* RIGHT: Details */}
+
           <div className="space-y-5">
-            {/* Badges */}
+            
             <div className="flex flex-wrap gap-2">
               <span className={`px-3 py-1 rounded-xl text-xs font-black uppercase ${conditionColors[book.condition] || "bg-gray-100 text-gray-700"}`}>
                 {book.condition}

@@ -21,7 +21,7 @@ const bookSchema = new mongoose.Schema(
     college: String,
     branch: String,
     semester: Number,
-    courseCode: String, // e.g. CS1001
+    courseCode: String, 
 
     condition: {
       type: String,
@@ -54,11 +54,9 @@ const bookSchema = new mongoose.Schema(
     isSold: { type: Boolean, default: false },
     soldAt: Date,
 
-    // Bundle feature
     isBundle: { type: Boolean, default: false },
     bundleBooks: [String],
 
-    // Report tracking
     reportCount: { type: Number, default: 0 },
     isHidden: { type: Boolean, default: false },
   },

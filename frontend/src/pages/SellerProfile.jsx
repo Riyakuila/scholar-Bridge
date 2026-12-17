@@ -16,13 +16,12 @@ const SellerProfile = () => {
   useEffect(() => {
     Promise.all([
       API.get(`/auth/user/${id}`),
-      API.get(`/books?ownerId=${id}`), // We'll get all books and filter, or adjust API
+      API.get(`/books?ownerId=${id}`), 
       API.get(`/reviews/seller/${id}`),
     ])
       .then(async ([sellerRes, , reviewsRes]) => {
         setSeller(sellerRes.data);
         setReviews(reviewsRes.data);
-        // Fetch books by this seller
         const booksRes = await API.get(`/books`);
         setBooks(booksRes.data.filter(b => b.owner?._id === id));
       })
@@ -58,7 +57,6 @@ const SellerProfile = () => {
       <Navbar />
 
       <div className="max-w-4xl mx-auto px-4 py-8">
-        {/* Seller Card */}
         <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm mb-8">
           <div className="flex flex-col sm:flex-row gap-6 items-start">
             <div className="w-24 h-24 bg-brand-100 rounded-full flex items-center justify-center flex-shrink-0">
@@ -115,7 +113,6 @@ const SellerProfile = () => {
           </div>
         </div>
 
-        {/* Active Listings */}
         <div className="mb-8">
           <h2 className="text-xl font-black text-gray-900 mb-5 flex items-center gap-2">
             <BookOpen size={20} className="text-brand-600" />
@@ -134,7 +131,6 @@ const SellerProfile = () => {
           )}
         </div>
 
-        {/* Reviews */}
         {reviews.length > 0 && (
           <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm">
             <h2 className="text-xl font-black text-gray-900 mb-5 flex items-center gap-2">

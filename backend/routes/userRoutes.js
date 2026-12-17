@@ -4,7 +4,6 @@ import User from '../models/userModel.js';
 
 const router = express.Router();
 
-// GET /api/users/profile
 router.get('/profile', protect, async (req, res) => {
   const user = await User.findById(req.user._id);
   if (user) {

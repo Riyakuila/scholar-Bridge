@@ -34,7 +34,6 @@ const Notifications = () => {
       .catch(() => toast.error("Failed to load notifications"))
       .finally(() => setLoading(false));
 
-    // Mark all as read
     API.put("/notifications/read-all").catch(() => {});
   }, []);
 

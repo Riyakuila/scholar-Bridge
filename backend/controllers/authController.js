@@ -2,7 +2,6 @@ import User from "../models/User.js";
 import bcrypt from "bcrypt";
 import generateToken from "../utils/generateToken.js";
 
-// REGISTER
 export const registerUser = async (req, res) => {
   try {
     const { name, email, password, college, branch, city } = req.body;
@@ -45,7 +44,6 @@ export const registerUser = async (req, res) => {
   }
 };
 
-// LOGIN
 export const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -75,7 +73,6 @@ export const loginUser = async (req, res) => {
   }
 };
 
-// GET MY PROFILE
 export const getMyProfile = async (req, res) => {
   try {
     const user = await User.findById(req.user._id)
@@ -89,7 +86,6 @@ export const getMyProfile = async (req, res) => {
   }
 };
 
-// UPDATE MY PROFILE
 export const updateProfile = async (req, res) => {
   try {
     const { name, college, branch, city, profilePic } = req.body;
@@ -122,7 +118,6 @@ export const updateProfile = async (req, res) => {
   }
 };
 
-// GET PUBLIC USER PROFILE
 export const getUserProfile = async (req, res) => {
   try {
     const user = await User.findById(req.params.id).select(

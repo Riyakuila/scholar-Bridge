@@ -42,7 +42,7 @@ const Login = () => {
             <p className="text-gray-500 mb-10 font-medium">Please enter your details to sign in.</p>
 
             <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Email */}
+              
               <div className="space-y-1">
                 <label className="text-xs font-black uppercase tracking-widest text-gray-400 ml-1">Email Address</label>
                 <div className="relative group">
@@ -57,7 +57,6 @@ const Login = () => {
                 </div>
               </div>
 
-              {/* Password */}
               <div className="space-y-1">
                 <div className="flex justify-between items-center">
                   <label className="text-xs font-black uppercase tracking-widest text-gray-400 ml-1">Password</label>
@@ -95,7 +94,6 @@ const Login = () => {
         <div className="relative hidden md:flex flex-col justify-between p-12 text-white bg-brand-500 order-1 md:order-2">
           <div className="absolute inset-0 bg-linear-to-br from-brand-500 to-brand-700"></div>
           
-          {/* Decorative Circles */}
           <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/3 w-80 h-80 bg-brand-400 rounded-full blur-3xl opacity-30"></div>
           
           <div className="relative z-10">

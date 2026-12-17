@@ -89,7 +89,7 @@ const AddBookModal = ({ onClose, onSuccess }) => {
           </div>
 
           <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {/* Title */}
+            
             <div className="md:col-span-2 space-y-1">
               <label className="text-xs font-black uppercase text-gray-400 ml-1">Book Title *</label>
               <input name="title" required onChange={handleChange}
@@ -97,7 +97,6 @@ const AddBookModal = ({ onClose, onSuccess }) => {
                 placeholder="e.g. Data Structures & Algorithms" />
             </div>
 
-            {/* Author & ISBN */}
             <div className="space-y-1">
               <label className="text-xs font-black uppercase text-gray-400 ml-1">Author *</label>
               <input name="author" required onChange={handleChange}
@@ -111,7 +110,6 @@ const AddBookModal = ({ onClose, onSuccess }) => {
                 placeholder="e.g. 978-013..." />
             </div>
 
-            {/* Branch & Semester */}
             <div className="space-y-1">
               <label className="text-xs font-black uppercase text-gray-400 ml-1">Branch</label>
               <input name="branch" onChange={handleChange} value={formData.branch}
@@ -125,7 +123,6 @@ const AddBookModal = ({ onClose, onSuccess }) => {
                 placeholder="e.g. 4" />
             </div>
 
-            {/* Course Code */}
             <div className="space-y-1">
               <label className="text-xs font-black uppercase text-gray-400 ml-1">Course Code (Optional)</label>
               <input name="courseCode" onChange={handleChange}
@@ -133,7 +130,6 @@ const AddBookModal = ({ onClose, onSuccess }) => {
                 placeholder="e.g. CS1001" />
             </div>
 
-            {/* Condition & Category */}
             <div className="space-y-1">
               <label className="text-xs font-black uppercase text-gray-400 ml-1">Condition</label>
               <select name="condition" onChange={handleChange}
@@ -156,7 +152,6 @@ const AddBookModal = ({ onClose, onSuccess }) => {
               </select>
             </div>
 
-            {/* Price & Original Price */}
             <div className="space-y-1">
               <label className="text-xs font-black uppercase text-gray-400 ml-1">Selling Price (₹) *</label>
               <div className="relative">
@@ -176,7 +171,6 @@ const AddBookModal = ({ onClose, onSuccess }) => {
               </div>
             </div>
 
-            {/* Urgency */}
             <div className="space-y-1">
               <label className="text-xs font-black uppercase text-gray-400 ml-1">Urgency</label>
               <select name="urgency" onChange={handleChange}
@@ -188,7 +182,6 @@ const AddBookModal = ({ onClose, onSuccess }) => {
               </select>
             </div>
 
-            {/* City */}
             <div className="space-y-1">
               <label className="text-xs font-black uppercase text-gray-400 ml-1">City</label>
               <input name="city" onChange={handleChange} value={formData.city}
@@ -196,7 +189,6 @@ const AddBookModal = ({ onClose, onSuccess }) => {
                 placeholder="e.g. Bhubaneswar" />
             </div>
 
-            {/* Pickup Point */}
             <div className="md:col-span-2 space-y-1">
               <label className="text-xs font-black uppercase text-gray-400 ml-1">Pickup Point</label>
               <input name="pickupPoint" onChange={handleChange} value={formData.pickupPoint}
@@ -220,7 +212,6 @@ const AddBookModal = ({ onClose, onSuccess }) => {
               </div>
             </div>
 
-            {/* Description */}
             <div className="md:col-span-2 space-y-1">
               <label className="text-xs font-black uppercase text-gray-400 ml-1">Description (Optional)</label>
               <textarea name="description" onChange={handleChange} rows={3}
@@ -228,7 +219,6 @@ const AddBookModal = ({ onClose, onSuccess }) => {
                 placeholder="Describe the book condition, highlights, notes inside, etc." />
             </div>
 
-            {/* Bundle */}
             <div className="md:col-span-2">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" name="isBundle" onChange={handleChange}
@@ -245,7 +235,6 @@ const AddBookModal = ({ onClose, onSuccess }) => {
               )}
             </div>
 
-            {/* Image Upload */}
             <div className="md:col-span-2 space-y-2">
               <label className="text-xs font-black uppercase text-gray-400 ml-1">Book Cover Photo</label>
               <div className="flex gap-2">
@@ -295,7 +284,6 @@ const AddBookModal = ({ onClose, onSuccess }) => {
               )}
             </div>
 
-            {/* Submit */}
             <button
               type="submit"
               disabled={submitting}

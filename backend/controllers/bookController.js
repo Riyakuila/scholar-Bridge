@@ -2,7 +2,6 @@ import Book from "../models/Book.js";
 import Notification from "../models/Notification.js";
 import User from "../models/User.js";
 
-// ADD BOOK
 export const addBook = async (req, res) => {
   try {
     const {
@@ -58,7 +57,6 @@ async function notifyNewListing(book, owner) {
   }
 }
 
-// GET ALL BOOKS 
 export const getBooks = async (req, res) => {
   try {
     const {
@@ -103,7 +101,6 @@ export const getBooks = async (req, res) => {
   }
 };
 
-// GET SINGLE BOOK 
 export const getBookById = async (req, res) => {
   try {
     const book = await Book.findByIdAndUpdate(
@@ -120,7 +117,6 @@ export const getBookById = async (req, res) => {
   }
 };
 
-// GET MY BOOKS 
 export const getMyBooks = async (req, res) => {
   try {
     const books = await Book.find({ owner: req.user._id }).sort({ createdAt: -1 });
@@ -129,8 +125,7 @@ export const getMyBooks = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
-
-// UPDATE BOOK 
+ 
 export const updateBook = async (req, res) => {
   try {
     const book = await Book.findById(req.params.id);
@@ -186,7 +181,6 @@ async function notifyPriceDrop(book) {
   }
 }
 
-// DELETE BOOK 
 export const deleteBook = async (req, res) => {
   try {
     const book = await Book.findById(req.params.id);
@@ -203,7 +197,6 @@ export const deleteBook = async (req, res) => {
   }
 };
 
-// MARK AS SOLD 
 export const markAsSold = async (req, res) => {
   try {
     const book = await Book.findById(req.params.id);
@@ -216,12 +209,10 @@ export const markAsSold = async (req, res) => {
     book.soldAt = new Date();
     await book.save();
 
-    // Update seller's total earned
     await User.findByIdAndUpdate(req.user._id, {
       $inc: { totalEarned: book.price },
     });
 
-    // Remove from all wishlists
     await User.updateMany({ wishlist: book._id }, { $pull: { wishlist: book._id } });
 
     res.json(book);
@@ -230,7 +221,6 @@ export const markAsSold = async (req, res) => {
   }
 };
 
-// GET SOLD BOOKS 
 export const getSoldBooks = async (req, res) => {
   try {
     const books = await Book.find({ owner: req.user._id, isSold: true }).sort({ soldAt: -1 });

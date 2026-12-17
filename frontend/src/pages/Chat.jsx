@@ -25,7 +25,6 @@ const Chat = () => {
 
     const socket = getSocket();
 
-    // Load history
     API.get(`/chat/${roomId}`)
       .then(({ data }) => setMessages(data))
       .catch(() => {})
@@ -109,7 +108,7 @@ const Chat = () => {
 
   return (
     <div className="flex flex-col h-screen bg-[#F8F9FB]">
-      {/* Header */}
+      
       <div className="bg-white border-b border-gray-100 px-4 py-3 flex items-center gap-3 shadow-sm">
         <button onClick={() => navigate(-1)} className="text-gray-500 hover:text-brand-600 transition">
           <ArrowLeft size={22} />
@@ -124,7 +123,7 @@ const Chat = () => {
         <div className="ml-auto w-2 h-2 bg-emerald-400 rounded-full animate-pulse" title="Online" />
       </div>
 
-      {/* Messages */}
+      
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
         {loading ? (
           <div className="flex items-center justify-center h-full text-gray-400">
@@ -163,7 +162,7 @@ const Chat = () => {
           })
         )}
 
-        {/* Typing indicator */}
+        
         {typing && typingUser && (
           <div className="flex justify-start">
             <div className="bg-white border border-gray-100 px-4 py-3 rounded-2xl rounded-bl-sm shadow-sm">
@@ -180,7 +179,7 @@ const Chat = () => {
         <div ref={bottomRef} />
       </div>
 
-      {/* Input */}
+      
       <div className="bg-white border-t border-gray-100 px-4 py-3">
         <div className="flex items-center gap-3 max-w-3xl mx-auto">
           <div className="flex-1 bg-gray-50 border border-gray-100 rounded-2xl px-4 py-3 focus-within:ring-2 focus-within:ring-brand-300 focus-within:border-brand-300 transition">

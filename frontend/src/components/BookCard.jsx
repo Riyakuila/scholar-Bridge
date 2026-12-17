@@ -50,7 +50,6 @@ const BookCard = ({ book, onBuyNow }) => {
       onClick={() => navigate(`/book/${book._id}`)}
       className="group bg-white rounded-3xl overflow-hidden hover:shadow-[0_20px_50px_rgba(0,0,0,0.1)] transition-all duration-500 flex flex-col border border-transparent hover:border-gray-100 cursor-pointer"
     >
-      {/* Image */}
       <div className="relative aspect-square overflow-hidden bg-gray-100">
         <img
           src={book.image || "https://via.placeholder.com/300x400?text=No+Cover"}
@@ -59,14 +58,12 @@ const BookCard = ({ book, onBuyNow }) => {
           onError={(e) => { e.target.src = "https://via.placeholder.com/300x400?text=No+Cover"; }}
         />
 
-        {/* Condition badge */}
         <div className="absolute top-3 left-3">
           <span className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider shadow-sm ${conditionColors[book.condition] || "bg-white/90 text-gray-800"}`}>
             {book.condition}
           </span>
         </div>
 
-        {/* Urgency badge */}
         {book.urgency && book.urgency !== "Normal" && (
           <div className="absolute top-3 right-10">
             <span className={`px-2 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider text-white ${urgencyColors[book.urgency]}`}>
@@ -76,7 +73,6 @@ const BookCard = ({ book, onBuyNow }) => {
           </div>
         )}
 
-        {/* Wishlist button */}
         <button
           onClick={handleWishlist}
           className="absolute top-3 right-3 w-8 h-8 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-sm hover:scale-110 transition-transform"
@@ -87,7 +83,6 @@ const BookCard = ({ book, onBuyNow }) => {
           />
         </button>
 
-        {/* Views */}
         {book.viewCount > 0 && (
           <div className="absolute bottom-3 left-3 flex items-center gap-1 bg-black/50 text-white text-[10px] px-2 py-0.5 rounded-full">
             <Eye size={10} />
@@ -95,7 +90,6 @@ const BookCard = ({ book, onBuyNow }) => {
           </div>
         )}
 
-        {/* Share */}
         <button
           onClick={handleShare}
           className="absolute bottom-3 right-3 w-7 h-7 bg-green-500 rounded-full flex items-center justify-center shadow-sm hover:scale-110 transition-transform opacity-0 group-hover:opacity-100"
@@ -105,7 +99,6 @@ const BookCard = ({ book, onBuyNow }) => {
         </button>
       </div>
 
-      {/* Content */}
       <div className="p-5 flex flex-col grow">
         <div className="mb-3">
           <div className="flex items-center gap-1.5 mb-2 flex-wrap">
@@ -144,7 +137,6 @@ const BookCard = ({ book, onBuyNow }) => {
           )}
         </div>
 
-        {/* Pricing */}
         <div className="mt-auto pt-4 border-t border-gray-50 flex items-center justify-between">
           <div>
             <div className="flex items-baseline gap-1.5">

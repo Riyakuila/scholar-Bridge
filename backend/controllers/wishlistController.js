@@ -1,6 +1,5 @@
 import User from "../models/User.js";
 
-// TOGGLE WISHLIST (add or remove)
 export const toggleWishlist = async (req, res) => {
   try {
     const { bookId } = req.params;
@@ -24,7 +23,6 @@ export const toggleWishlist = async (req, res) => {
   }
 };
 
-// GET MY WISHLIST
 export const getWishlist = async (req, res) => {
   try {
     const user = await User.findById(req.user._id).populate({

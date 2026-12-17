@@ -1,7 +1,6 @@
 import Report from "../models/Report.js";
 import Book from "../models/Book.js";
 
-// REPORT A LISTING
 export const reportBook = async (req, res) => {
   try {
     const { bookId, reason, description } = req.body;

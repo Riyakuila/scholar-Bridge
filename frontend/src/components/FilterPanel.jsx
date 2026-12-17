@@ -48,7 +48,6 @@ const FilterPanel = ({ filters, onChange, onReset }) => {
           </div>
 
           <div className="space-y-5">
-            {/* Price Range */}
             <div>
               <label className="text-xs font-black uppercase tracking-widest text-gray-400 block mb-2">
                 Price Range (₹)
@@ -71,7 +70,6 @@ const FilterPanel = ({ filters, onChange, onReset }) => {
                   min="0"
                 />
               </div>
-              {/* Quick price buttons */}
               <div className="flex gap-1.5 mt-2 flex-wrap">
                 {[100, 200, 500].map((max) => (
                   <button
@@ -89,7 +87,6 @@ const FilterPanel = ({ filters, onChange, onReset }) => {
               </div>
             </div>
 
-            {/* Category */}
             <div>
               <label className="text-xs font-black uppercase tracking-widest text-gray-400 block mb-2">
                 Category
@@ -108,7 +105,6 @@ const FilterPanel = ({ filters, onChange, onReset }) => {
               </select>
             </div>
 
-            {/* Condition */}
             <div>
               <label className="text-xs font-black uppercase tracking-widest text-gray-400 block mb-2">
                 Condition
@@ -132,7 +128,6 @@ const FilterPanel = ({ filters, onChange, onReset }) => {
               </div>
             </div>
 
-            {/* Sort */}
             <div>
               <label className="text-xs font-black uppercase tracking-widest text-gray-400 block mb-2">
                 Sort By

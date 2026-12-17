@@ -8,6 +8,7 @@ import {
   Bell, Heart, User, X, LayoutDashboard,
 } from "lucide-react";
 import logo from '../assets/ScholarBridgeLogo.jpeg';
+import toast from "react-hot-toast";
 
 const Navbar = ({ onListClick, onSearch }) => {
   const { user, logout } = useContext(AuthContext);
@@ -19,7 +20,6 @@ const Navbar = ({ onListClick, onSearch }) => {
   const [dbUnread, setDbUnread] = useState(0);
   const notifsRef = useRef(null);
 
-  // Debounced search
   useEffect(() => {
     const t = setTimeout(() => {
       if (onSearch) onSearch(searchVal);
@@ -27,7 +27,6 @@ const Navbar = ({ onListClick, onSearch }) => {
     return () => clearTimeout(t);
   }, [searchVal]);
 
-  // Fetch notification count on mount
   useEffect(() => {
     if (!user) return;
     API.get("/notifications/unread")
@@ -35,7 +34,6 @@ const Navbar = ({ onListClick, onSearch }) => {
       .catch(() => {});
   }, [user]);
 
-  // Load notifications when bell opened
   const openNotifs = async () => {
     if (!user) return;
     setShowNotifs(true);
@@ -45,10 +43,11 @@ const Navbar = ({ onListClick, onSearch }) => {
       setApiNotifs(data);
       setDbUnread(0);
       API.put("/notifications/read-all").catch(() => {});
-    } catch {}
+    } catch{
+      toast.error("Failed to load notification");
+    }
   };
 
-  // Close on outside click
   useEffect(() => {
     const handler = (e) => {
       if (notifsRef.current && !notifsRef.current.contains(e.target)) {
@@ -70,7 +69,6 @@ const Navbar = ({ onListClick, onSearch }) => {
     <nav className="bg-white border-b border-gray-100 sticky top-0 z-50">
       <div className="max-w-screen-2xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
 
-        {/* Logo */}
         <Link to="/home" className="flex items-center gap-2 shrink-0">
           <img
               src={logo}
@@ -80,7 +78,6 @@ const Navbar = ({ onListClick, onSearch }) => {
           <span className="text-xl font-black text-gray-900 hidden sm:block">ScholarBridge</span>
         </Link>
 
-        {/* Search */}
         <div className="grow max-w-2xl relative group">
           <Search
             className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-brand-600 transition-colors"
@@ -103,7 +100,6 @@ const Navbar = ({ onListClick, onSearch }) => {
           )}
         </div>
 
-        {/* Actions */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           {user && (
             <>
@@ -117,7 +113,6 @@ const Navbar = ({ onListClick, onSearch }) => {
 
               <div className="h-8 w-px bg-gray-100 mx-1 hidden sm:block" />
 
-              {/* Dashboard */}
               <Link
                 to="/dashboard"
                 className="p-2 text-gray-500 hover:bg-gray-50 rounded-lg transition"
@@ -126,7 +121,6 @@ const Navbar = ({ onListClick, onSearch }) => {
                 <LayoutDashboard size={21} />
               </Link>
 
-              {/* Wishlist */}
               <Link
                 to="/wishlist"
                 className="p-2 text-gray-500 hover:bg-gray-50 rounded-lg transition"
@@ -135,7 +129,6 @@ const Navbar = ({ onListClick, onSearch }) => {
                 <Heart size={21} />
               </Link>
 
-              {/* Chat */}
               <Link
                 to="/dashboard?tab=requests"
                 className="p-2 text-gray-500 hover:bg-gray-50 rounded-lg relative transition"
@@ -144,7 +137,6 @@ const Navbar = ({ onListClick, onSearch }) => {
                 <MessageSquare size={21} />
               </Link>
 
-              {/* Notifications */}
               <div className="relative" ref={notifsRef}>
                 <button
                   onClick={openNotifs}
@@ -210,12 +202,10 @@ const Navbar = ({ onListClick, onSearch }) => {
                 )}
               </div>
 
-              {/* Profile */}
               <Link to="/profile" className="p-2 text-gray-500 hover:bg-gray-50 rounded-lg transition" title="Profile">
                 <User size={21} />
               </Link>
 
-              {/* Logout */}
               <button
                 onClick={handleLogout}
                 className="p-2 text-gray-400 hover:text-red-600 transition rounded-lg"

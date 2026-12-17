@@ -1,7 +1,6 @@
 import Review from "../models/Review.js";
 import User from "../models/User.js";
 
-// CREATE REVIEW
 export const createReview = async (req, res) => {
   try {
     const { sellerId, bookId, rating, comment } = req.body;
@@ -41,7 +40,6 @@ export const createReview = async (req, res) => {
   }
 };
 
-// GET REVIEWS FOR A SELLER
 export const getSellerReviews = async (req, res) => {
   try {
     const reviews = await Review.find({ seller: req.params.sellerId })

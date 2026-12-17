@@ -16,14 +16,12 @@ import SellerProfile from "./pages/SellerProfile";
 import Notifications from "./pages/Notifications";
 import Profile from "./pages/Profile";
 
-// Auth guard
 const Protected = ({ children }) => {
   const { user } = useAuth();
   if (!user) return <Navigate to="/login" replace />;
   return children;
 };
 
-// Guest only (redirect to home if already logged in)
 const GuestOnly = ({ children }) => {
   const { user } = useAuth();
   if (user) return <Navigate to="/home" replace />;
@@ -59,14 +57,12 @@ function App() {
             <Route path="/book/:id" element={<BookDetail />} />
             <Route path="/seller/:id" element={<SellerProfile />} />
 
-            {/* Protected routes */}
             <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
             <Route path="/wishlist" element={<Protected><Wishlist /></Protected>} />
             <Route path="/chat/:roomId" element={<Protected><Chat /></Protected>} />
             <Route path="/notifications" element={<Protected><Notifications /></Protected>} />
             <Route path="/profile" element={<Protected><Profile /></Protected>} />
 
-            {/* Fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </WishlistProvider>

@@ -1,6 +1,5 @@
 import Notification from "../models/Notification.js";
 
-// GET MY NOTIFICATIONS
 export const getNotifications = async (req, res) => {
   try {
     const notifications = await Notification.find({ user: req.user._id })
@@ -14,7 +13,6 @@ export const getNotifications = async (req, res) => {
   }
 };
 
-// MARK ALL AS READ
 export const markAllRead = async (req, res) => {
   try {
     await Notification.updateMany(
@@ -27,7 +25,6 @@ export const markAllRead = async (req, res) => {
   }
 };
 
-// MARK ONE AS READ
 export const markOneRead = async (req, res) => {
   try {
     await Notification.findOneAndUpdate(
@@ -40,7 +37,6 @@ export const markOneRead = async (req, res) => {
   }
 };
 
-// GET UNREAD COUNT
 export const getUnreadCount = async (req, res) => {
   try {
     const count = await Notification.countDocuments({

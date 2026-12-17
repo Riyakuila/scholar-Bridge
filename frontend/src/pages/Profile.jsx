@@ -44,7 +44,7 @@ const Profile = () => {
         </h1>
 
         <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm">
-          {/* Avatar */}
+         
           <div className="flex justify-center mb-8">
             <div className="relative">
               <div className="w-24 h-24 bg-brand-100 rounded-full flex items-center justify-center">
@@ -108,7 +108,6 @@ const Profile = () => {
               />
             </div>
 
-            {/* Verification notice */}
             <div className="bg-blue-50 rounded-2xl p-4 border border-blue-100">
               <p className="text-xs font-bold text-blue-700">
                 {user?.verified ? "✓ Your account is verified!" : "Get a verified badge by sharing your college email during registration."}
