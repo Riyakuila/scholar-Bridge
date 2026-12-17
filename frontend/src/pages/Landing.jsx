@@ -1,355 +1,616 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import logo from '../assets/ScholarBridgeLogo.jpeg';
 import ctaBg from '../assets/community.jpg';
-import { BookOpen, Globe, MessageSquare, ShieldCheck, ArrowRight, BookMarked } from 'lucide-react';
+import campusHero from '../assets/campus.png';
+import {
+  ArrowRight,
+  Search,
+  ShieldCheck,
+  MessageSquare,
+  MapPin,
+  ChevronDown,
+  Sparkles,
+  CheckCircle2,
+  Clock,
+  Tag,
+  Heart,
+} from 'lucide-react';
+
+const POPULAR_SEARCHES = [
+  'Computer Science',
+  'Calculus',
+  'Physics',
+  'Economics',
+  'Novels',
+];
+
+const DEPARTMENTS = [
+  'Computer Science',
+  'Engineering',
+  'Mathematics',
+  'Physics',
+  'Economics',
+  'Law & Legal Studies',
+  'Architecture',
+  'Commerce',
+  'Humanities',
+  'Literature',
+];
+
+const SHOWCASE_BOOKS = [
+  {
+    title: 'Data Structures & Algorithms',
+    author: 'Narasimha Karumanchi',
+    price: '₹320',
+    tag: 'CS • 3rd Sem',
+    campus: 'Main Library',
+  },
+  {
+    title: 'Calculus: Early Transcendentals',
+    author: 'James Stewart',
+    price: '₹350',
+    tag: 'Math • 1st Year',
+    campus: 'Science Block',
+  },
+  {
+    title: 'Atomic Habits',
+    author: 'James Clear',
+    price: '₹190',
+    tag: 'General Reading',
+    campus: 'Student Union',
+  },
+];
+
+const FAQS = [
+  {
+    q: 'Is ScholarBridge free for students?',
+    a: 'Yes. Listing, browsing, and requesting books on ScholarBridge is free—no platform fees or commissions.',
+  },
+  {
+    q: 'How do I exchange a book after my request is accepted?',
+    a: 'Once the seller accepts your request, a private real-time chat opens inside ScholarBridge. Agree on a safe public campus spot like the library or canteen to hand over the book.',
+  },
+  {
+    q: 'Can I use this if I am not an engineering student?',
+    a: 'Absolutely. Students from Science, Law, Commerce, Arts, Humanities, and every other stream share textbooks and novels on ScholarBridge.',
+  },
+  {
+    q: 'Is my phone number or personal address visible?',
+    a: 'Never. We keep your contact details private. All communication happens securely through the built-in Socket.IO chat.',
+  },
+];
 
 const Landing = () => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [openFaq, setOpenFaq] = useState(0);
+  const navigate = useNavigate();
+
+  const handleHeroSearch = (e) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    navigate(q ? `/home?search=${encodeURIComponent(q)}` : '/home');
+  };
+
   return (
-    <div className="min-h-screen bg-white selection:bg-brand-100 selection:text-brand-700">
-      {/* 1. Navigation Bar */}
-      <nav className="flex items-center justify-between px-6 py-6 max-w-7xl mx-auto">
-        <div className="flex items-center gap-2">
-          <Link to="/home" className="flex items-center gap-2 group">
+    <div className="min-h-screen bg-white text-gray-900 selection:bg-brand-100 selection:text-brand-700">
+      
+      <div className="sticky top-0 z-50 px-4 pt-4">
+        <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl border border-gray-200/80 bg-white/85 px-4 shadow-sm backdrop-blur-xl sm:px-6">
+          <Link to="/" className="group flex items-center gap-2.5">
             <img
               src={logo}
               alt="ScholarBridge Logo"
-              className="h-16 w-auto transition-transform group-hover:scale-105"
+              className="h-8 w-auto rounded-lg object-contain transition-transform group-hover:scale-105"
             />
-            <span className="text-2xl font-bold text-gray-900 tracking-tight">ScholarBridge</span>
+            <span className="text-lg font-black tracking-tight text-gray-900">
+              ScholarBridge
+            </span>
           </Link>
-        </div>
 
-        <div className="flex items-center gap-4 sm:gap-8">
-          <Link to="/login" className="text-gray-600 font-semibold hover:text-brand-600 transition-colors">
-            Sign In
-          </Link>
-          <Link
-            to="/register"
-            className="bg-gray-900 text-white px-6 py-2.5 rounded-full font-bold hover:bg-brand-600 transition-all shadow-md active:scale-95"
-          >
-            Join Network
-          </Link>
-        </div>
-      </nav>
-
-      {/* 2. Hero Section */}
-      <header className="px-6 pt-16 pb-24 max-w-7xl mx-auto text-center lg:text-left flex flex-col lg:flex-row items-center gap-16">
-        <div className="flex-1 space-y-8">
-          <div className="inline-flex items-center gap-2 bg-brand-50 border border-brand-100 px-4 py-1.5 rounded-full text-brand-700 text-sm font-bold">
-            <Globe size={16} /> <span>Open for students worldwide</span>
+          <div className="hidden items-center gap-7 text-sm font-semibold text-gray-500 md:flex">
+            <a href="#preview" className="transition hover:text-gray-900">
+              Explore
+            </a>
+            <a href="#bento" className="transition hover:text-gray-900">
+              How it works
+            </a>
+            <a href="#faq" className="transition hover:text-gray-900">
+              FAQ
+            </a>
           </div>
 
-          <h1 className="text-5xl md:text-7xl font-black text-gray-900 leading-[1.1] tracking-tight">
-            The Global Bridge <br />
-            <span className="text-brand-600">for Student Books.</span>
-          </h1>
-
-          <p className="text-xl text-gray-600 max-w-2xl leading-relaxed">
-            Don't let your knowledge gather dust. List your textbooks, find local peers,
-            and exchange resources securely. Built by students, for the global student community.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+          <div className="flex items-center gap-2 sm:gap-4">
+            <Link
+              to="/login"
+              className="rounded-xl px-3 py-1.5 text-sm font-semibold text-gray-600 transition hover:bg-gray-100 hover:text-gray-900"
+            >
+              Sign In
+            </Link>
             <Link
               to="/register"
-              className="group flex items-center justify-center gap-2 bg-brand-600 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-brand-700 transition-all shadow-xl shadow-brand-100 active:scale-95"
+              className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-bold text-white shadow-sm shadow-brand-200 transition hover:bg-brand-700 active:scale-95"
             >
-              Start Sharing <ArrowRight className="group-hover:translate-x-1 transition-transform" size={20} />
+              Join Free
             </Link>
-            <button className="px-8 py-4 rounded-2xl font-bold text-lg border-2 border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all">
-              Explore Locally
-            </button>
+          </div>
+        </nav>
+      </div>
+
+      <header className="relative overflow-hidden bg-white px-6 pb-16 pt-10 sm:pt-14">
+        <div className="pointer-events-none absolute right-0 top-0 -z-10 h-[560px] w-[560px] rounded-full bg-gradient-to-bl from-brand-100/50 via-indigo-50/30 to-transparent blur-3xl" />
+
+        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-12 lg:gap-8">
+          <div className="text-center lg:col-span-6 lg:text-left">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-brand-200/80 bg-brand-50/60 px-4 py-1.5 text-xs font-bold text-brand-700">
+              <Sparkles size={13} />
+              <span>Peer-to-peer campus book exchange</span>
+            </div>
+
+            <h1 className="text-4xl font-black leading-[1.08] tracking-tight text-gray-900 sm:text-5xl xl:text-6xl">
+              Pass your textbooks{' '}
+              <span className="relative inline-block bg-gradient-to-r from-brand-600 to-indigo-600 bg-clip-text text-transparent">
+                forward on campus.
+              </span>
+            </h1>
+
+            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-gray-600 lg:mx-0">
+              Buy, sell, or share textbooks directly with fellow students in
+              your college. Zero platform fees, no middlemen, and instant campus
+              meetups.
+            </p>
+
+            <form
+              onSubmit={handleHeroSearch}
+              className="mx-auto mt-7 flex max-w-xl items-center gap-2 rounded-2xl border border-gray-200 bg-white p-2 shadow-lg shadow-gray-200/50 transition focus-within:border-brand-300 focus-within:ring-4 focus-within:ring-brand-100/70 lg:mx-0"
+            >
+              <Search size={18} className="ml-3 shrink-0 text-gray-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by title, author, or course..."
+                className="w-full bg-transparent py-2 text-sm text-gray-800 outline-none placeholder:text-gray-400"
+              />
+              <button
+                type="submit"
+                className="flex shrink-0 items-center gap-1.5 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700 active:scale-95"
+              >
+                Search
+                <ArrowRight size={15} />
+              </button>
+            </form>
+
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+              <span className="text-xs font-bold text-gray-400">Popular:</span>
+              {POPULAR_SEARCHES.map((term) => (
+                <button
+                  key={term}
+                  type="button"
+                  onClick={() =>
+                    navigate(`/home?search=${encodeURIComponent(term)}`)
+                  }
+                  className="rounded-full border border-gray-200/90 bg-gray-50 px-3 py-1 text-xs font-semibold text-gray-600 transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
+                >
+                  {term}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-gray-500 lg:justify-start">
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 size={15} className="text-emerald-500" />
+                Free for students
+              </span>
+              <span className="flex items-center gap-1.5">
+                <ShieldCheck size={15} className="text-brand-600" />
+                Private in-app chat
+              </span>
+              <span className="flex items-center gap-1.5">
+                <MapPin size={15} className="text-indigo-500" />
+                Safe campus meetups
+              </span>
+            </div>
           </div>
 
-          <div className="pt-4 flex items-center justify-center lg:justify-start gap-4 text-gray-400 font-medium">
-            <span className="flex items-center gap-1.5"><ShieldCheck size={18} className="text-green-500" /> Secure Exchange</span>
-            <span className="h-1 w-1 bg-gray-300 rounded-full"></span>
-            <span className="flex items-center gap-1.5"><MessageSquare size={18} className="text-brand-500" /> Real-time Chat</span>
+          <div className="relative lg:col-span-6">
+            <img
+              src={campusHero}
+              alt="Students exchanging college textbooks on campus"
+              className="mx-auto w-full max-w-lg rounded-3xl object-contain lg:max-w-none"
+            />
           </div>
         </div>
 
-        {/* Hero Visual Mockup */}
-        <div className="flex-1 relative w-full max-w-xl group mt-12 lg:mt-0">
-          {/* Animated Background Glow */}
-          <div className="absolute -inset-10 bg-linear-to-tr from-indigo-200 to-purple-100 rounded-[3rem] blur-3xl opacity-40 group-hover:opacity-60 transition-opacity duration-700"></div>
+        <div id="preview" className="mx-auto mt-16 max-w-5xl">
+          <div className="overflow-hidden rounded-[1.75rem] border border-gray-200/90 bg-white shadow-2xl shadow-gray-200/70">
+           
+            <div className="flex items-center justify-between border-b border-gray-100 bg-gray-50/80 px-5 py-3">
+              <div className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-gray-300" />
+                <span className="h-2.5 w-2.5 rounded-full bg-gray-300" />
+                <span className="h-2.5 w-2.5 rounded-full bg-gray-300" />
+              </div>
+              <div className="rounded-lg border border-gray-200 bg-white px-4 py-1 text-[11px] font-medium text-gray-400">
+                scholarbridge / marketplace
+              </div>
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-600">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+                Live
+              </div>
+            </div>
 
-          <div className="relative bg-white border border-gray-100 rounded-[2.5rem] shadow-2xl p-4 overflow-hidden transform hover:-translate-y-2 transition-transform duration-500">
-            {/* Real Student Image */}
-            <img
-              src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=800"
-              alt="Students collaborating"
-              className="w-full h-auto rounded-[1.8rem] object-cover aspect-4/3 brightness-95 group-hover:brightness-100 transition"
-            />
+            <div className="p-5 sm:p-8">
+              <div className="relative mb-6 overflow-hidden rounded-2xl border border-gray-100">
+                <img
+                  src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=1200"
+                  alt="Students collaborating"
+                  className="h-56 w-full object-cover sm:h-64"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-gray-900/55 via-gray-900/15 to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-brand-100">
+                      Campus Network
+                    </p>
+                    <p className="text-lg font-black text-white sm:text-xl">
+                      Built by students, for the global student community
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-1.5 shadow-md backdrop-blur-sm">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    <span className="text-xs font-bold text-gray-800">
+                      Book Requested!
+                    </span>
+                  </div>
+                </div>
+              </div>
 
-            {/* Floating UI Elements */}
-            <div className="absolute top-8 right-8 bg-white/90 backdrop-blur-md p-3 rounded-2xl shadow-xl border border-white/20 animate-bounce-slow">
-              <div className="flex items-center gap-2">
-                <div className="h-2 w-2 bg-green-500 rounded-full"></div>
-                <span className="text-xs font-bold text-gray-700">Book Requested!</span>
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    'All Books',
+                    'Engineering',
+                    'Science',
+                    'Economics',
+                    'Novels',
+                  ].map((pill, idx) => (
+                    <span
+                      key={pill}
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
+                        idx === 0
+                          ? 'bg-brand-600 text-white'
+                          : 'bg-gray-100 text-gray-600'
+                      }`}
+                    >
+                      {pill}
+                    </span>
+                  ))}
+                </div>
+                <Link
+                  to="/home"
+                  className="text-xs font-bold text-brand-600 hover:underline"
+                >
+                  Browse full marketplace →
+                </Link>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-3">
+                {SHOWCASE_BOOKS.map((book) => (
+                  <div
+                    key={book.title}
+                    className="group rounded-2xl border border-gray-100 bg-[#FAFAFC] p-4 transition hover:border-brand-200 hover:bg-white hover:shadow-md"
+                  >
+                    <div className="mb-3 flex items-center justify-between">
+                      <span className="rounded-lg bg-brand-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-brand-700">
+                        {book.tag}
+                      </span>
+                      <Heart
+                        size={15}
+                        className="text-gray-300 transition group-hover:text-rose-400"
+                      />
+                    </div>
+                    <h3 className="line-clamp-1 text-sm font-black text-gray-900">
+                      {book.title}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-gray-500">{book.author}</p>
+                    <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3">
+                      <span className="text-lg font-black text-gray-900">
+                        {book.price}
+                      </span>
+                      <span className="flex items-center gap-1 text-[11px] font-semibold text-gray-400">
+                        <MapPin size={11} />
+                        {book.campus}
+                      </span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
       </header>
 
-      {/* 3. Global Stats / Trust Section */}
-      <section className="bg-gray-50 border-y border-gray-100 py-16">
-        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
-          <div>
-            <h3 className="text-4xl font-black text-gray-900 mb-2">100+</h3>
-            <p className="text-gray-500 font-semibold uppercase tracking-wider text-sm">Universities</p>
-          </div>
-          <div>
-            <h3 className="text-4xl font-black text-gray-900 mb-2">5k+</h3>
-            <p className="text-gray-500 font-semibold uppercase tracking-wider text-sm">Books Shared</p>
-          </div>
-          <div>
-            <h3 className="text-4xl font-black text-gray-900 mb-2">Free</h3>
-            <p className="text-gray-500 font-semibold uppercase tracking-wider text-sm">Forever for Students</p>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Visual Process Section */}
-      <section className="py-24 px-6 max-w-7xl mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-4">How it works</h2>
-          <p className="text-gray-500 text-lg">Three simple steps to bridge the resource gap.</p>
-        </div>
-
-        <div className="grid md:grid-cols-3 gap-12">
-          <div className="space-y-6 group">
-            <div className="overflow-hidden rounded-2xl shadow-lg">
-              <img src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&q=80&w=400" className="group-hover:scale-110 transition duration-500" alt="List Book" />
-            </div>
-            <h4 className="text-xl font-bold">1. List Your Book</h4>
-            <p className="text-gray-600">Snap a photo and list your textbook in under a minute.</p>
-          </div>
-
-          <div className="space-y-6 group">
-            <div className="overflow-hidden rounded-2xl shadow-lg">
-              <img src="https://imgs.search.brave.com/r7ZFt0XXJk4lByzMY3WOwM9ETS3LRMPgzNjjD7PiRSw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tZWRp/YS5nZXR0eWltYWdl/cy5jb20vaWQvMTMw/NzI4ODQ0OC9waG90/by9oaWdoLXNjaG9v/bC1vci1jb2xsZWdl/LXN0dWRlbnQtcmV0/dXJpbmctbGlicmFy/eS5qcGc_cz02MTJ4/NjEyJnc9MCZrPTIw/JmM9VHZ6TnB1XzFv/ZEJGX2J6ZldKWnlM/TWUyTTM1cWdtR2ti/bEt5Um5sTGpqWT0" className="group-hover:scale-110 transition duration-500" alt="Connect" />
-            </div>
-            <h4 className="text-xl font-bold">2. Connect Locally</h4>
-            <p className="text-gray-600">Peers in your city or college request to borrow or buy.</p>
-          </div>
-
-          <div className="space-y-6 group">
-            <div className="overflow-hidden rounded-2xl shadow-lg">
-              <img src="https://i.pinimg.com/1200x/82/15/a1/8215a110c414247cb1ce0b4897eaf740.jpg" className="group-hover:scale-110 transition duration-500" alt="Chat" />
-            </div>
-            <h4 className="text-xl font-bold">3. Chat & Exchange</h4>
-            <p className="text-gray-600">Use our secure real-time chat to finalize the hand-off.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Features / Trust Section */}
-      <section className="py-24 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <h2 className="text-4xl font-black text-gray-900 mb-6 leading-tight">
-                Built for Students, <br />
-                <span className="text-brand-600">Secure by Design.</span>
-              </h2>
-              <div className="space-y-8">
-                <div className="flex gap-4">
-                  <div className="bg-white p-3 rounded-2xl shadow-md h-fit">
-                    <ShieldCheck className="text-green-500" size={24} />
-                  </div>
-                  <div>
-                    <h4 className="text-xl font-bold mb-1">Ownership Control</h4>
-                    <p className="text-gray-600">You decide who gets your resources. Review requests before accepting.</p>
-                  </div>
-                </div>
-                <div className="flex gap-4">
-                  <div className="bg-white p-3 rounded-2xl shadow-md h-fit">
-                    <MessageSquare className="text-brand-600" size={24} />
-                  </div>
-                  <div>
-                    <h4 className="text-xl font-bold mb-1">Encrypted Chat</h4>
-                    <p className="text-gray-600">Communicate safely via our built-in socket system. No need to share personal numbers.</p>
-                  </div>
-                </div>
-                <div className="flex gap-4">
-                  <div className="bg-white p-3 rounded-2xl shadow-md h-fit">
-                    <Globe className="text-blue-500" size={24} />
-                  </div>
-                  <div>
-                    <h4 className="text-xl font-bold mb-1">Universal Access</h4>
-                    <p className="text-gray-600">Find resources in any city or college across the globe with smart filters.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Visual Mockup of the Chat/Request */}
-            <div className="relative">
-              <div className="bg-white rounded-[2.5rem] shadow-2xl p-8 border border-gray-100 relative z-10">
-                <div className="flex items-center justify-between mb-8">
-                  <span className="font-bold text-gray-900">Active Request</span>
-                  <span className="bg-brand-50 text-brand-600 px-3 py-1 rounded-full text-xs font-bold uppercase">Accepted</span>
-                </div>
-                <div className="space-y-4 mb-8">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gray-100"><img src="https://i.pinimg.com/736x/50/06/87/50068703160128325513ab5525066d70.jpg" alt="profile pic" /></div>
-                    <div className="h-3 w-32"><p>Rosy K.</p></div>
-                  </div>
-                  <div className="p-4 bg-gray-50 rounded-2xl text-sm text-gray-600 italic">
-                    "Hey! I'm interested in the Data Structures book. Is it available for pickup tomorrow?"
-                  </div>
-                </div>
-                <button className="w-full py-3 bg-brand-600 text-white rounded-xl font-bold">Open Secure Chat</button>
-              </div>
-              <div className="absolute -bottom-6 -right-6 w-full h-full bg-brand-100 rounded-[2.5rem] -z-10"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. FAQ Section */}
-      <section className="py-24 px-6 max-w-4xl mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-4">Common Questions</h2>
-          <p className="text-gray-500 text-lg">Everything you need to know about the platform.</p>
-        </div>
-
-        <div className="space-y-6">
-          {[
-            {
-              q: "Is ScholarBridge free to use?",
-              a: "Yes! ScholarBridge is built by students, for students. Listing and requesting books is completely free."
-            },
-            {
-              q: "How do I get the book after my request is accepted?",
-              a: "Once the owner accepts your request, a secure chat opens. You can then coordinate a safe public meetup spot (like the university library) to exchange the book."
-            },
-            {
-              q: "Can I use this if I'm not in engineering?",
-              a: "Absolutely. While we have many technical resources, ScholarBridge is open to all branches, from Arts and Science to Medical and Law."
-            },
-            {
-              q: "Is my personal data safe?",
-              a: "We never display your phone number or exact address. Communication happens through our encrypted real-time chat system."
-            }
-          ].map((item, index) => (
-            <div key={index} className="p-6 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-              <h4 className="text-lg font-bold text-gray-900 mb-2">{item.q}</h4>
-              <p className="text-gray-600 leading-relaxed">{item.a}</p>
-            </div>
+      <section className="border-y border-gray-200/70 bg-[#FAFAFC] py-5">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-3 px-6">
+          {DEPARTMENTS.map((dept) => (
+            <span
+              key={dept}
+              className="text-xs font-bold uppercase tracking-wider text-gray-400"
+            >
+              {dept}
+            </span>
           ))}
         </div>
       </section>
 
-      {/* 7. Final CTA Section - Update with Background Image */}
-      <section className="px-6 py-20">
-        <div
-          className="max-w-7xl mx-auto rounded-[3rem] p-12 text-center text-white relative overflow-hidden shadow-2xl shadow-brand-200 
-               bg-cover bg-center bg-no-repeat bg-blend-overlay"
-          style={{
-            backgroundImage: `url(${ctaBg})`
-          }}
-        >
-          {/* Optional: Darken overlay if text is hard to read */}
-          <div className="absolute inset-0 bg-black/30 z-0"></div>
-
-          <div className="relative z-10">
-            <h2 className="text-4xl md:text-6xl font-black mb-6 leading-tight">
-              Ready to clear your shelf?
-            </h2>
-            <p className="text-xl mb-10 opacity-90 max-w-2xl mx-auto leading-relaxed">
-              Join thousands of students globally and start making education more accessible for everyone.
+      <section id="bento" className="bg-[#FAFAFC] px-6 py-24">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-14 max-w-2xl">
+            <p className="mb-2 text-xs font-black uppercase tracking-widest text-brand-600">
+              How it works
             </p>
-            <Link
-              to="/register"
-              className="group inline-flex items-center gap-2 bg-white text-brand-600 px-10 py-4 rounded-2xl font-black text-xl hover:bg-brand-50 transition-all active:scale-95 shadow-lg"
-            >
-              Join for Free
-              <ArrowRight size={24} className="group-hover:translate-x-1 transition-transform" />
-            </Link>
+            <h2 className="text-3xl font-black tracking-tight text-gray-900 sm:text-5xl">
+              Everything you need to exchange books safely.
+            </h2>
           </div>
 
+          <div className="grid gap-5 md:grid-cols-3">
+            <div className="group overflow-hidden rounded-3xl border border-gray-200/80 bg-white p-4 shadow-sm transition hover:shadow-lg">
+              <div className="relative mb-4 overflow-hidden rounded-2xl">
+                <img
+                  src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&q=80&w=600"
+                  alt="List Book"
+                  className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+                <span className="absolute left-3 top-3 rounded-lg bg-white/95 px-2.5 py-1 text-[11px] font-black text-brand-700 shadow-sm">
+                  01
+                </span>
+              </div>
+              <div className="px-2 pb-2">
+                <h3 className="text-lg font-black text-gray-900">
+                  List Your Book
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-gray-600">
+                  Snap a photo and list your textbook in under a minute.
+                </p>
+              </div>
+            </div>
+
+            <div className="group overflow-hidden rounded-3xl border border-gray-200/80 bg-white p-4 shadow-sm transition hover:shadow-lg">
+              <div className="relative mb-4 overflow-hidden rounded-2xl">
+                <img
+                  src="https://imgs.search.brave.com/r7ZFt0XXJk4lByzMY3WOwM9ETS3LRMPgzNjjD7PiRSw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tZWRp/YS5nZXR0eWltYWdl/cy5jb20vaWQvMTMw/NzI4ODQ0OC9waG90/by9oaWdoLXNjaG9v/bC1vci1jb2xsZWdl/LXN0dWRlbnQtcmV0/dXJpbmctbGlicmFy/eS5qcGc_cz02MTJ4/NjEyJnc9MCZrPTIw/JmM9VHZ6TnB1XzFv/ZEJGX2J6ZldKWnlM/TWUyTTM1cWdtR2ti/bEt5Um5sTGpqWT0"
+                  alt="Connect"
+                  className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+                <span className="absolute left-3 top-3 rounded-lg bg-white/95 px-2.5 py-1 text-[11px] font-black text-brand-700 shadow-sm">
+                  02
+                </span>
+              </div>
+              <div className="px-2 pb-2">
+                <h3 className="text-lg font-black text-gray-900">
+                  Connect Locally
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-gray-600">
+                  Peers in your city or college request to borrow or buy.
+                </p>
+              </div>
+            </div>
+
+            <div className="group overflow-hidden rounded-3xl border border-gray-200/80 bg-white p-4 shadow-sm transition hover:shadow-lg">
+              <div className="relative mb-4 overflow-hidden rounded-2xl">
+                <img
+                  src="https://i.pinimg.com/1200x/82/15/a1/8215a110c414247cb1ce0b4897eaf740.jpg"
+                  alt="Chat"
+                  className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+                <span className="absolute left-3 top-3 rounded-lg bg-white/95 px-2.5 py-1 text-[11px] font-black text-brand-700 shadow-sm">
+                  03
+                </span>
+              </div>
+              <div className="px-2 pb-2">
+                <h3 className="text-lg font-black text-gray-900">
+                  Chat & Exchange
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-gray-600">
+                  Use our secure real-time chat to finalize the hand-off.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between overflow-hidden rounded-3xl border border-gray-200/80 bg-white p-7 shadow-sm md:col-span-2">
+              <div className="max-w-md">
+                <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                  <MessageSquare size={20} />
+                </div>
+                <h3 className="text-xl font-black text-gray-900">
+                  Private real-time chat—no phone numbers shared
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-gray-600">
+                  Accept a request to unlock a dedicated chat room powered by
+                  Socket.IO. Pick a safe public meetup spot without exposing
+                  personal contact details.
+                </p>
+              </div>
+
+              <div className="mt-6 space-y-3 rounded-2xl border border-gray-100 bg-[#FAFAFC] p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <img
+                      src="https://i.pinimg.com/736x/50/06/87/50068703160128325513ab5525066d70.jpg"
+                      alt="Rosy K."
+                      className="h-9 w-9 rounded-full object-cover ring-2 ring-brand-100"
+                    />
+                    <div>
+                      <p className="text-xs font-black text-gray-900">
+                        Rosy K.
+                      </p>
+                      <p className="flex items-center gap-1 text-[10px] text-gray-400">
+                        <Clock size={10} /> Active Request
+                      </p>
+                    </div>
+                  </div>
+                  <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-black uppercase text-emerald-700">
+                    Accepted
+                  </span>
+                </div>
+                <div className="rounded-2xl rounded-tl-sm border border-gray-100 bg-white px-4 py-2.5 text-xs text-gray-700 shadow-sm">
+                  &ldquo;Hey! I&apos;m interested in the Data Structures book.
+                  Is it available for pickup tomorrow?&rdquo;
+                </div>
+                <div className="flex justify-end">
+                  <div className="rounded-2xl rounded-br-sm bg-brand-600 px-4 py-2.5 text-xs font-medium text-white shadow-sm">
+                    Yes! We can meet near the main library at 4 PM.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 via-white to-indigo-50 p-7 shadow-sm">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-brand-600 shadow-sm">
+                <Tag size={20} />
+              </div>
+              <div className="mt-10">
+                <p className="text-5xl font-black tracking-tight text-brand-600">
+                  ₹0
+                </p>
+                <h3 className="mt-2 text-lg font-black text-gray-900">
+                  Zero commission
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-gray-600">
+                  Keep everything you earn when you pass down your semester
+                  books to juniors.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 8. Professional Footer */}
-      <footer className="bg-white pt-24 pb-12 px-6 border-t border-gray-100">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
-
-            {/* Brand Column */}
-            <div className="col-span-1 md:col-span-1 space-y-6">
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl shadow-lg shadow-brand-100">
-                  <img
-                    src={logo}
-                    alt="ScholarBridge Logo"
-                    className="h-16 w-auto transition-transform group-hover:scale-105"
-                  />
-                </div>
-                <span className="text-2xl font-bold text-gray-900 tracking-tight">ScholarBridge</span>
-              </div>
-              <p className="text-gray-500 leading-relaxed">
-                The global network for students to share, find, and bridge the gap in academic resources.
-              </p>
-              <div className="flex gap-4">
-                <a href="#" className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:bg-brand-50 hover:text-brand-600 transition-all">
-                  <span className="sr-only">Twitter</span>
-                  {/* Use Lucide icons or simple text labels */}
-                  <Globe size={18} />
-                </a>
-                <a href="#" className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:bg-brand-50 hover:text-brand-600 transition-all">
-                  <MessageSquare size={18} />
-                </a>
-              </div>
-            </div>
-
-            {/* Links Columns */}
-            <div className="space-y-6">
-              <h4 className="text-sm font-black uppercase tracking-widest text-gray-900">Platform</h4>
-              <ul className="space-y-4 text-gray-500 font-medium">
-                <li><Link to="/home" className="hover:text-brand-600 transition">Explore Books</Link></li>
-                <li><Link to="/register" className="hover:text-brand-600 transition">Join Network</Link></li>
-                <li><Link to="/add-book" className="hover:text-brand-600 transition">List a Resource</Link></li>
-              </ul>
-            </div>
-
-            <div className="space-y-6">
-              <h4 className="text-sm font-black uppercase tracking-widest text-gray-900">Support</h4>
-              <ul className="space-y-4 text-gray-500 font-medium">
-                <li><a href="#" className="hover:text-brand-600 transition">How it Works</a></li>
-                <li><a href="#" className="hover:text-brand-600 transition">Safety Center</a></li>
-                <li><a href="#" className="hover:text-brand-600 transition">Help Desk</a></li>
-              </ul>
-            </div>
-
-            <div className="space-y-6">
-              <h4 className="text-sm font-black uppercase tracking-widest text-gray-900">Global</h4>
-              <div className="p-4 bg-brand-50 rounded-2xl border border-brand-100">
-                <p className="text-xs text-brand-700 font-bold mb-2 uppercase tracking-tighter">Current Network Status</p>
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                  <span className="text-sm font-bold text-gray-900">124 Universities Active</span>
-                </div>
-              </div>
-            </div>
+      <section
+        id="faq"
+        className="border-t border-gray-200/70 bg-white px-6 py-24"
+      >
+        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <p className="mb-2 text-xs font-black uppercase tracking-widest text-brand-600">
+              FAQ
+            </p>
+            <h2 className="text-3xl font-black tracking-tight text-gray-900">
+              Common questions
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-gray-500">
+              Everything you need to know about listing, requesting, and
+              exchanging books safely.
+            </p>
           </div>
 
-          {/* Bottom Bar */}
-          <div className="pt-8 border-t border-gray-50 flex flex-col md:flex-row justify-between items-center gap-6">
-            <p className="text-gray-400 text-sm">
-              © 2026 ScholarBridge. Built with ❤️ for students globally.
+          <div className="space-y-3 lg:col-span-8">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={item.q}
+                  className={`rounded-2xl border transition-all ${
+                    isOpen
+                      ? 'border-brand-200 bg-brand-50/30'
+                      : 'border-gray-200/80 bg-white hover:border-gray-300'
+                  }`}
+                >
+                  <button
+                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                    className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
+                  >
+                    <span className="text-base font-bold text-gray-900">
+                      {item.q}
+                    </span>
+                    <ChevronDown
+                      size={18}
+                      className={`shrink-0 text-gray-400 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180 text-brand-600' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-6 pb-5 text-sm leading-relaxed text-gray-600">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white px-6 pb-20">
+        <div
+          className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-brand-600 bg-cover bg-center px-8 py-20 text-center text-white shadow-xl shadow-brand-200/50 sm:px-12"
+          style={{ backgroundImage: `url(${ctaBg})` }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-r from-brand-300/65 via-brand-200/60 to-indigo-300/65" />
+
+          <div className="relative z-10 mx-auto max-w-2xl">
+            <h2 className="text-3xl font-black tracking-tight sm:text-5xl text-brand-600">
+              Ready to clear your shelf?
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl text-base text-brand-700 sm:text-lg">
+              List your first textbook in under a minute and connect with
+              students right on your campus.
             </p>
-            <div className="flex gap-8 text-sm font-bold text-gray-400 uppercase tracking-widest">
-              <a href="#" className="hover:text-gray-900 transition">Privacy</a>
-              <a href="#" className="hover:text-gray-900 transition">Terms</a>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <Link
+                to="/register"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-8 py-3.5 text-sm font-black text-brand-700 shadow-md transition hover:bg-brand-50 active:scale-95"
+              >
+                Create Free Account
+                <ArrowRight size={17} />
+              </Link>
+              <Link
+                to="/home"
+                className="inline-flex items-center justify-center rounded-2xl border border-white/40 bg-white px-8 py-3.5 text-sm font-bold text-brand-700 backdrop-blur-sm transition hover:bg-white/20"
+              >
+                Browse Books
+              </Link>
             </div>
           </div>
         </div>
-      </footer>
+      </section>
 
+      <footer className="border-t border-gray-200/70 bg-[#FAFAFC] px-6 py-12">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 sm:flex-row">
+          <div className="flex items-center gap-2.5">
+            <img
+              src={logo}
+              alt="ScholarBridge Logo"
+              className="h-8 w-auto rounded-lg object-contain"
+            />
+            <span className="text-base font-black text-gray-900">
+              ScholarBridge
+            </span>
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-6 text-sm font-medium text-gray-500">
+            <Link to="/home" className="transition hover:text-brand-600">
+              Marketplace
+            </Link>
+            <Link to="/register" className="transition hover:text-brand-600">
+              Join
+            </Link>
+            <a href="#bento" className="transition hover:text-brand-600">
+              Features
+            </a>
+            <a href="#faq" className="transition hover:text-brand-600">
+              FAQ
+            </a>
+          </div>
+
+          <p className="text-xs text-gray-400">
+            © 2026 ScholarBridge. Built for students.
+          </p>
+        </div>
+      </footer>
     </div>
   );
 };
